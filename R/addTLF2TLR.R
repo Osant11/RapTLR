@@ -6,8 +6,6 @@
 #' @param path_TLFs Path of the TLFs
 #' @param output_structure_list List of the outputs to be imported to the TLR
 #' @noRd
-#' @importFrom rlang expr
-#' @importFrom rlang eval_tidy
 
 
 addTLF2TLR <- function(imported_docx_object = imported_docx_object,
@@ -129,14 +127,32 @@ addTLF2TLR <- function(imported_docx_object = imported_docx_object,
     idui=iduApp[i]
     idui=gsub(" ","_",idui)
 
-    #def_expr <- if(bkmrk_output) expr(officer::run_word_field(sprintf('REF %s \\h ',idui))) else expr(ftext(idui, fp_text(bold = T)))
-    #def_expr <- expr(officer::run_word_field(sprintf('REF %s \\h ',str_remove( idui, "PART.*") )))
-    def_expr <- expr(officer::run_word_field(sprintf('REF %s \\h ',idui ), prop = officer::fp_text(bold = TRUE)))
+    # Build a complete OOXML paragraph with a 5-run REF field structure.
+    # This is more robust than run_word_field(..., prop = fp_text(bold = TRUE))
+    # because officer's run_word_field emits only begin + instrText + end runs
+    # with no 'separate' result run. When Word updates the field (Ctrl+A -> F9),
+    # it inserts a fresh result run using the bookmark target's formatting,
+    # discarding the field instruction's rPr -> bold is lost.
+    #
+    # The fix uses two mechanisms together:
+    #   1. \* MERGEFORMAT in the field instruction: tells Word to preserve the
+    #      formatting of the existing result run when updating the field.
+    #   2. Pre-populated result run (fldChar separate + bold w:t + fldChar end):
+    #      supplies the bold rPr that MERGEFORMAT will then preserve on update.
+    #
+    # Result: bold survives Ctrl+A -> F9. The \h switch is preserved for hyperlinks.
+    wp_ns      <- "xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\""
+    run_begin  <- "<w:r><w:rPr><w:b/><w:bCs/></w:rPr><w:fldChar w:fldCharType=\"begin\"/></w:r>"
+    run_instr  <- sprintf("<w:r><w:rPr><w:b/><w:bCs/></w:rPr><w:instrText xml:space=\"preserve\"> REF %s \\h \\* MERGEFORMAT </w:instrText></w:r>", idui)
+    run_sep    <- "<w:r><w:rPr><w:b/><w:bCs/></w:rPr><w:fldChar w:fldCharType=\"separate\"/></w:r>"
+    run_result <- sprintf("<w:r><w:rPr><w:b/><w:bCs/></w:rPr><w:t>%s</w:t></w:r>", idui)
+    run_end    <- "<w:r><w:rPr><w:b/><w:bCs/></w:rPr><w:fldChar w:fldCharType=\"end\"/></w:r>"
+    run_suffix <- sprintf("<w:r><w:t xml:space=\"preserve\">: %s</w:t></w:r>", title1[i])
 
-    #if (!idui %in% idu0) next
-    docx_appendice=officer::body_add_fpar(docx_appendice, pos="after",
-                                          value= officer::fpar(eval_tidy( def_expr ),
-                                                               paste0(": ",title1[i])), style = NULL)
+    para_xml <- sprintf("<w:p %s>%s%s%s%s%s%s</w:p>",
+      wp_ns, run_begin, run_instr, run_sep, run_result, run_end, run_suffix)
+
+    docx_appendice=officer::body_add_xml(docx_appendice, str = para_xml, pos = "after")
   }
 
   docx_appendice=officer::body_replace_all_text(docx_appendice, keyword, "List of Tables/Figures")
