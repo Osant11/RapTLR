@@ -14,7 +14,10 @@ fct_var_text_group(
   arg_group_lbl = NULL,
   arg_order = TRUE,
   arg_cvt_stg = I,
-  arg_nbr_obs = Inf
+  arg_nbr_obs = Inf,
+  arg_var_vals = NULL,
+  arg_denom = "value-n",
+  arg_lbl_fmt = "on"
 )
 }
 \arguments{
@@ -46,7 +49,22 @@ Default is \code{I} (identity function, no transformation). Use \code{tolower}, 
 custom functions to modify label formatting.}
 
 \item{arg_nbr_obs}{Numeric. Maximum number of categories to include in the output text.
-Default is Inf (all categories).}
+Default is Inf (all categories). Cannot be used together with \code{arg_var_vals}.}
+
+\item{arg_var_vals}{Character vector. Optional subset of category values (from
+\code{arg_var_rest}) to include in the output text. Percentages and counts are
+still computed against the full population — this is a display filter only.
+Cannot be used together with \code{arg_nbr_obs}. Default is NULL (all categories).}
+
+\item{arg_denom}{Character string. Denominator used when computing within-group
+percentages. \code{"value-n"} (default) divides by the total count within each
+category value (percentages sum to 100\\% per category). \code{"category-n"} divides
+by the total number of subjects in each group defined by \code{arg_group_var}
+(percentages reflect each group's share of its own population).}
+
+\item{arg_lbl_fmt}{Character string. Format for the within-group label text.
+\code{"on"} (default) produces \code{"12.5\% on High Dose"} style.
+\code{":"} produces \code{"High Dose: 12.5\%"} style.}
 }
 \value{
 A character string containing the formatted summary text with percentages and
@@ -156,6 +174,35 @@ fct_var_text_group(
   arg_var_rest = AEDECOD,
   arg_group_var = TRTA,
   arg_nbr_obs = 5
+)
+
+# Example 10: Display only specific categories (denominator unchanged)
+# Shows only selected discontinuation reasons, percentages still based on full N
+fct_var_text_group(
+  arg_dataset = tlr_adsl,
+  arg_var_rest = DCREASCD,
+  arg_group_var = TRT01P,
+  arg_var_vals = c("Withdrew Consent", "Adverse Event")
+)
+
+# Example 11: Use group population as denominator
+# Percentages reflect each group's own N rather than the category total
+fct_var_text_group(
+  arg_dataset = tlr_adsl,
+  arg_var_rest = DCREASCD,
+  arg_group_var = TRT01P,
+  arg_denom = "category-n"
+)
+
+# Example 12: Use colon label format
+# Produces "High Dose: 12.5\%, Low Dose: 8.3\% and Placebo: 5.0\%" style
+fct_var_text_group(
+  arg_dataset = tlr_adsl,
+  arg_var_rest = DCREASCD,
+  arg_group_var = TRT01P,
+  arg_group_vals = c("Xanomeline High Dose", "Xanomeline Low Dose", "Placebo"),
+  arg_group_lbl = c("High Dose", "Low Dose", "Placebo"),
+  arg_lbl_fmt = ":"
 )
 
 }
