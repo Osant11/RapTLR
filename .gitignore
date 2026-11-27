@@ -26,3 +26,9 @@ rtf_outputs/
 /test
 AGENTS.md
 .kiro/
+RapTLR.Rcheck/
+docs/reference-keys.txt
+docs/search_index.json
+.kiro/showcase/*-*.Rmd
+.kiro/showcase/_book/
+*.tar.gz
