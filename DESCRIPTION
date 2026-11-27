@@ -13,7 +13,6 @@ Description: RapTLR enhances report generation using functions to manipulate .do
 License: use_mit_license()
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.3
 Depends: 
     R (>= 3.5)
 LazyData: true
@@ -29,3 +28,4 @@ Imports:
     magrittr (>= 2.0.3),
     readxl (>= 1.4.5),
     utils(>= 4.5.0)
+Config/roxygen2/version: 8.0.0

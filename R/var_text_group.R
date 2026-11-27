@@ -38,6 +38,10 @@
 #' @param arg_lbl_fmt Character string. Format for the within-group label text.
 #'   \code{"on"} (default) produces \code{"12.5\% on High Dose"} style.
 #'   \code{":"} produces \code{"High Dose: 12.5\%"} style.
+#' @param arg_show_overall_pct Logical. If \code{TRUE} (default), each category entry is
+#'   prefixed with its overall percentage, e.g. \code{"90.6\% WHITE (...)"}. If
+#'   \code{FALSE}, the overall percentage prefix is omitted and only the category label
+#'   and within-group breakdown are shown, e.g. \code{"WHITE (...)"}.
 #'
 #' @return A character string containing the formatted summary text with percentages and
 #'   group distributions.
@@ -171,13 +175,25 @@
 #'   arg_lbl_fmt = ":"
 #' )
 #'
+#' # Example 13: Hide the overall percentage prefix
+#' # Default (arg_show_overall_pct = TRUE) includes the prefix:
+#' #   "90.6% WHITE (32.2% on Xanomeline High Dose, ...)"
+#' # Setting arg_show_overall_pct = FALSE removes it:
+#' #   "WHITE (32.2% on Xanomeline High Dose, ...)"
+#' fct_var_text_group(
+#'   arg_dataset = tlr_adsl,
+#'   arg_var_rest = RACE,
+#'   arg_group_var = TRT01P,
+#'   arg_show_overall_pct = FALSE
+#' )
+#'
 #' @seealso
 #' \code{\link{textReplace}} for inserting generated text into Word documents
 #' \code{\link{run_apdx}} for adding appendices to TLR documents
 #' 
 #' @importFrom stringr str_replace str_squish
 #' @export
-fct_var_text_group <- function( arg_text_desc = "", arg_dataset, arg_fl_rest = NULL, arg_var_rest, arg_group_var,  arg_group_vals = NULL,  arg_group_lbl = NULL, arg_order = TRUE, arg_cvt_stg = I, arg_nbr_obs = Inf, arg_var_vals = NULL, arg_denom = "value-n", arg_lbl_fmt = "on" ) {
+fct_var_text_group <- function( arg_text_desc = "", arg_dataset, arg_fl_rest = NULL, arg_var_rest, arg_group_var,  arg_group_vals = NULL,  arg_group_lbl = NULL, arg_order = TRUE, arg_cvt_stg = I, arg_nbr_obs = Inf, arg_var_vals = NULL, arg_denom = "value-n", arg_lbl_fmt = "on", arg_show_overall_pct = TRUE ) {
   
   if( !is.null( arg_var_vals ) && !is.infinite( arg_nbr_obs ) )
     stop( "`arg_var_vals` and `arg_nbr_obs` cannot be used together. Use one or the other to subset output categories." )
@@ -234,7 +250,7 @@ fct_var_text_group <- function( arg_text_desc = "", arg_dataset, arg_fl_rest = N
     dplyr::arrange( if( arg_order ) dplyr::desc( overall_n ) else TRUE )  %>%
     dplyr::slice_head(n = arg_nbr_obs) %>%
     { if( !is.null( arg_var_vals ) ) dplyr::filter( ., as.character( .data[[ var_col ]] ) %in% arg_var_vals ) else . } %>%
-    dplyr::mutate( lbl = paste0( overall_pct, "% ", var_lbl, " (", group_txt, ")") )
+    dplyr::mutate( lbl = if( arg_show_overall_pct ) paste0( overall_pct, "% ", var_lbl, " (", group_txt, ")") else paste0( var_lbl, " (", group_txt, ")") )
 
   paste( arg_text_desc, overall_tab$lbl %>% 
                           paste(collapse = ", " ) %>%

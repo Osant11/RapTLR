@@ -17,7 +17,8 @@ fct_var_text_group(
   arg_nbr_obs = Inf,
   arg_var_vals = NULL,
   arg_denom = "value-n",
-  arg_lbl_fmt = "on"
+  arg_lbl_fmt = "on",
+  arg_show_overall_pct = TRUE
 )
 }
 \arguments{
@@ -65,6 +66,11 @@ by the total number of subjects in each group defined by \code{arg_group_var}
 \item{arg_lbl_fmt}{Character string. Format for the within-group label text.
 \code{"on"} (default) produces \code{"12.5\% on High Dose"} style.
 \code{":"} produces \code{"High Dose: 12.5\%"} style.}
+
+\item{arg_show_overall_pct}{Logical. If \code{TRUE} (default), each category entry is
+prefixed with its overall percentage, e.g. \code{"90.6\% WHITE (...)"}. If
+\code{FALSE}, the overall percentage prefix is omitted and only the category label
+and within-group breakdown are shown, e.g. \code{"WHITE (...)"}.}
 }
 \value{
 A character string containing the formatted summary text with percentages and
@@ -203,6 +209,18 @@ fct_var_text_group(
   arg_group_vals = c("Xanomeline High Dose", "Xanomeline Low Dose", "Placebo"),
   arg_group_lbl = c("High Dose", "Low Dose", "Placebo"),
   arg_lbl_fmt = ":"
+)
+
+# Example 13: Hide the overall percentage prefix
+# Default (arg_show_overall_pct = TRUE) includes the prefix:
+#   "90.6\% WHITE (32.2\% on Xanomeline High Dose, ...)"
+# Setting arg_show_overall_pct = FALSE removes it:
+#   "WHITE (32.2\% on Xanomeline High Dose, ...)"
+fct_var_text_group(
+  arg_dataset = tlr_adsl,
+  arg_var_rest = RACE,
+  arg_group_var = TRT01P,
+  arg_show_overall_pct = FALSE
 )
 
 }
