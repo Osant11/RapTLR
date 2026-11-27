@@ -31,12 +31,16 @@ Must include USUBJID and the grouping variable specified in arg_grp.}
 \item{arg_fl_rest}{Unquoted expression. Optional filter condition to subset the AE
 dataset before analysis. Default is NULL (no filtering).}
 
-\item{arg_trt_flt}{A treatment group variable (unquoted, can use backticks for names
-with spaces) to use for filtering. Only events with frequency >= arg_frq in this
-treatment group will be included. Default is NULL.}
+\item{arg_trt_flt}{A treatment group column name (unquoted, use backticks for names
+with spaces) to use for frequency filtering. Only events with frequency >= arg_frq
+in this treatment group will be included. When \code{NULL} (the default), events
+meeting the threshold in \strong{any} treatment arm are included, and the trailing
+sentence will read "in any treatment group" rather than naming a specific arm.}
 
-\item{arg_frq}{Numeric threshold for minimum frequency percentage. Only events with
-frequency >= this value in the arg_trt_flt treatment group are included. Default is 15.}
+\item{arg_frq}{Numeric threshold for minimum frequency percentage. When
+\code{arg_trt_flt} is provided, only events with frequency >= this value in that
+arm are included. When \code{arg_trt_flt = NULL}, events where at least one arm
+has frequency >= this value are included. Default is 15.}
 
 \item{arg_freq_num}{Logical. If TRUE, returns frequency as numeric; if FALSE, as
 percentage string. Default is TRUE.}
@@ -64,6 +68,17 @@ fct_mst_aes(
   arg_var = AEDECOD,
   arg_fl_rest = TRTEMFL == "Y",
   arg_trt_flt = `Xanomeline High Dose`
+)
+
+# Find most common AEs (>=15\%) in ANY treatment group (arg_trt_flt = NULL)
+fct_mst_aes(
+  arg_data = tlr_adae,
+  arg_data_adsl = tlr_adsl,
+  arg_grp = ARM,
+  arg_var = AEDECOD,
+  arg_fl_rest = TRTEMFL == "Y",
+  arg_trt_flt = NULL,
+  arg_frq = 15
 )
 
 # Find most common AEs (>=10\%) with 2 decimal places
